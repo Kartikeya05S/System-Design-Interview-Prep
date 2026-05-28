@@ -1,0 +1,6 @@
+# Part 0 preview manifest — front matter + four Foundations chapters
+00_frontmatter.md
+01_lld_framework.md
+02_hld_framework.md
+03_patterns_toolkit.md
+04_distributed_toolkit.md

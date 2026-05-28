@@ -1,0 +1,19 @@
+# Volume 2 — Beyond the Basics
+# Comprehensive-aligned: each LLD chapter is followed by a scale-up addendum.
+v2_00_frontmatter.md
+
+# Part IV — LLD Extensions (LLD + scale-up, matching Vol 1 Comprehensive)
+v2_24_tic_tac_toe.md
+v2c_24_tic_tac_toe_scale.md
+v2_25_text_editor.md
+v2c_25_text_editor_scale.md
+v2_26_deck_of_cards.md
+v2c_26_deck_of_cards_scale.md
+
+# Part V — HLD Frontier
+v2_27_chat_system.md
+v2_28_news_feed.md
+v2_29_web_crawler.md
+
+# Part VI — Distributed Systems Deep Dive
+v2_30_deep_dive.md
