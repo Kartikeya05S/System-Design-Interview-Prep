@@ -30,10 +30,10 @@ public class ATMDemo {
         // Simulate User 1 Transaction
         System.out.println("========== USER 1 TRANSACTIONS ==========\n");
         atm.insertCard(card1);
-        atm.authenticateUser("1234");
+        atm.enterPin("1234");
         atm.checkBalance();
 
-        atm.processWithdrawal(500);
+        atm.withdraw(500);
         atm.checkBalance();
 
         atm.ejectCard();
@@ -42,27 +42,36 @@ public class ATMDemo {
         System.out.println("\n========== USER 2 TRANSACTIONS ==========\n");
         Card card2Obj = new Card("9876543210", "5678");
         atm.insertCard(card2Obj);
-        atm.authenticateUser("5678");
+        atm.enterPin("5678");
         atm.checkBalance();
 
-        atm.processDeposit(1000);
+        atm.deposit(1000);
         atm.checkBalance();
 
+        atm.ejectCard();
+
+        // Acting out of order is rejected by the current state, not a crash
+        System.out.println("\n========== OUT-OF-ORDER ACTION TEST ==========\n");
+        atm.withdraw(100);      // no card inserted
+        atm.insertCard(card2Obj);
+        atm.withdraw(100);      // PIN not entered yet
         atm.ejectCard();
 
         // Simulate failed withdrawal (insufficient balance)
         System.out.println("\n========== FAILED WITHDRAWAL TEST ==========\n");
         atm.insertCard(card1);
-        atm.authenticateUser("1234");
-        atm.processWithdrawal(10000); // More than balance
+        atm.enterPin("1234");
+        atm.withdraw(10000); // More than balance
         atm.ejectCard();
 
-        // Simulate invalid PIN
-        System.out.println("\n========== INVALID PIN TEST ==========\n");
+        // Wrong PIN 3 times -> card blocked and retained
+        System.out.println("\n========== PIN LOCKOUT TEST ==========\n");
         atm.insertCard(card1);
-        atm.authenticateUser("9999"); // Wrong PIN
-        atm.ejectCard();
+        atm.enterPin("0000");
+        atm.enterPin("1111");
+        atm.enterPin("2222");
+        atm.insertCard(card1); // card now blocked
 
-        System.out.println("========== ATM DEMO COMPLETE ==========");
+        System.out.println("\n========== ATM DEMO COMPLETE ==========");
     }
 }

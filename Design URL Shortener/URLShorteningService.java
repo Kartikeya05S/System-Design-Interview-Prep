@@ -21,12 +21,10 @@ public class URLShorteningService {
         String customAlias = request.getCustomAlias();
         Long expirationTimeInMinutes = request.getExpirationTimeInMinutes();
 
-        // Validate the original URL
+        // Validate the original URL (fail fast — every error path throws,
+        // so a returned response always represents success).
         if (!URLValidator.isValidURL(originalURL)) {
-            ShortenURLResponse response = new ShortenURLResponse();
-            response.setSuccess(false);
-            response.setMessage("Invalid URL format");
-            return response;
+            throw new IllegalArgumentException("Invalid URL format: " + originalURL);
         }
 
         // Normalize the URL
@@ -38,16 +36,13 @@ public class URLShorteningService {
         }
 
         String shortCode;
-        String effectiveAlias = customAlias;
 
         // Handle custom alias
         if (customAlias != null && !customAlias.isEmpty()) {
             // Validate alias format
             if (!ShortCodeGenerator.isValidAlias(customAlias)) {
-                ShortenURLResponse response = new ShortenURLResponse();
-                response.setSuccess(false);
-                response.setMessage("Invalid alias format. Use alphanumeric and hyphens only (max 20 chars)");
-                return response;
+                throw new IllegalArgumentException(
+                        "Invalid alias format. Use alphanumeric and hyphens only (max 20 chars)");
             }
 
             // Check if alias is already taken

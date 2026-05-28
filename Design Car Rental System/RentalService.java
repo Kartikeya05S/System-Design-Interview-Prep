@@ -52,7 +52,7 @@ class RentalService {
         reservation.setAssignedVehicle(available);
         reservations.put(id, reservation);
 
-        notifyAll(o -> o.onReservationCreated(reservation));
+        notifyObservers(o -> o.onReservationCreated(reservation));
         return reservation;
     }
 
@@ -66,7 +66,7 @@ class RentalService {
         r.getAssignedVehicle().setStatus(VehicleStatus.RENTED);
         r.setStatus(ReservationStatus.PICKED_UP);
 
-        notifyAll(o -> o.onVehiclePickedUp(r));
+        notifyObservers(o -> o.onVehiclePickedUp(r));
     }
 
     /**
@@ -90,7 +90,7 @@ class RentalService {
         r.getReturnLocation().addVehicle(vehicle);
         vehicle.setCurrentLocation(r.getReturnLocation());
 
-        notifyAll(o -> o.onVehicleReturned(r));
+        notifyObservers(o -> o.onVehicleReturned(r));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ class RentalService {
         return r;
     }
 
-    private void notifyAll(java.util.function.Consumer<RentalObserver> event) {
+    private void notifyObservers(java.util.function.Consumer<RentalObserver> event) {
         observers.forEach(event);
     }
 }

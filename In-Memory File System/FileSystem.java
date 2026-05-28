@@ -56,10 +56,10 @@ class FileSystem {
     }
 
     /**
-     * Returns {parentDirectory, leafName} for creation operations,
+     * Returns the parent directory and leaf name for creation operations,
      * or null if the parent path does not resolve to a directory.
      */
-    Object[] resolveParent(String path) {
+    ParentRef resolveParent(String path) {
         int lastSlash = path.lastIndexOf('/');
         String name, parentPath;
         if (lastSlash < 0) {
@@ -74,7 +74,7 @@ class FileSystem {
         }
         FileSystemNode parent = resolve(parentPath);
         if (parent == null || !parent.isDirectory()) return null;
-        return new Object[]{ (Directory) parent, name };
+        return new ParentRef((Directory) parent, name);
     }
 
     // ─── Mutation ─────────────────────────────────────────────────────────────

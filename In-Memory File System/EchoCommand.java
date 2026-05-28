@@ -17,10 +17,10 @@ class EchoCommand implements Command {
     private String redirect(String text, String path, FileSystem fs, boolean append) {
         FileSystemNode node = fs.resolve(path);
         if (node == null) {
-            Object[] result = fs.resolveParent(path);
+            ParentRef result = fs.resolveParent(path);
             if (result == null) return "echo: " + path + ": No such file or directory";
-            Directory parent = (Directory) result[0];
-            String name = (String) result[1];
+            Directory parent = result.directory;
+            String name = result.name;
             File f = new File(name);
             parent.add(f);
             node = f;

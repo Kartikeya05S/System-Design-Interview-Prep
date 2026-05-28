@@ -11,10 +11,11 @@ public class FixedWindowRateLimiter extends RateLimitingStrategy {
         this.userRequestCountMap = new ConcurrentHashMap<>();
     }
 
+    // synchronized so the window-reset + count-increment is one atomic step.
     @Override
-    public RateLimitResponse allowRequest(String userId) {
+    public synchronized RateLimitResponse allowRequest(String userId) {
         long currentTime = System.currentTimeMillis();
-        
+
         userWindowStartMap.putIfAbsent(userId, currentTime);
         userRequestCountMap.putIfAbsent(userId, new AtomicInteger(0));
 

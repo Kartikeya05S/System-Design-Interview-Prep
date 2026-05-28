@@ -21,6 +21,8 @@ public class ElevatorController {
         Elevator bestElevator = findBestElevator(request);
         if (bestElevator != null) {
             System.out.println("[DISPATCHER] Assigned " + request + " to Elevator-" + bestElevator.getElevatorId());
+            // Visit the pickup floor first, then the destination (SCAN orders them).
+            bestElevator.addRequest(request.getSourceFloor());
             bestElevator.addRequest(request.getDestinationFloor());
         }
     }

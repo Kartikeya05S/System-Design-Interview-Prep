@@ -1,17 +1,36 @@
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
+/**
+ * The ATM context. Holds the session data (current card/user, PIN attempts)
+ * and the cash, but delegates every user action to the current ATMState.
+ *
+ * Adding a new state (e.g. OutOfServiceState) means adding one class — the
+ * context and existing states don't change. That's the point of the pattern.
+ */
 public class ATMMachine {
-    private CashInventory cashInventory;
-    private Map<String, User> users; // cardNumber -> User
-    private User currentUser;
+    static final int MAX_PIN_ATTEMPTS = 3;
+
+    private final ATMState idleState;
+    private final ATMState hasCardState;
+    private final ATMState authenticatedState;
+    private ATMState currentState;
+
+    private final CashInventory cashInventory = new CashInventory();
+    private final Map<String, User> users = new HashMap<>();
+
     private Card currentCard;
+    private User currentUser;
+    private int pinAttempts;
 
     public ATMMachine() {
-        this.cashInventory = new CashInventory();
-        this.users = new HashMap<>();
-        this.currentUser = null;
-        this.currentCard = null;
+        this.idleState = new IdleState(this);
+        this.hasCardState = new HasCardState(this);
+        this.authenticatedState = new AuthenticatedState(this);
+        this.currentState = idleState;
     }
+
+    // ============== Setup ==============
 
     public void registerUser(User user) {
         users.put(user.getCard().getCardNumber(), user);
@@ -23,102 +42,100 @@ public class ATMMachine {
 
     public void startup() {
         System.out.println("=== ATM Machine Started ===\n");
-        showWelcome();
-    }
-
-    private void showWelcome() {
-        System.out.println("[ATM SCREEN] Welcome to ATM");
-        System.out.println("[ATM SCREEN] Please insert your card...\n");
-    }
-
-    public boolean insertCard(Card card) {
-        if (!card.isActive()) {
-            System.out.println("[ATM SCREEN] ERROR: Card is inactive/blocked.\n");
-            return false;
-        }
-
-        String cardNumber = card.getCardNumber();
-        if (!users.containsKey(cardNumber)) {
-            System.out.println("[ATM SCREEN] ERROR: Card not recognized.\n");
-            ejectCard();
-            return false;
-        }
-
-        this.currentCard = card;
-        System.out.println("[ATM SCREEN] Card inserted successfully.\n");
-        return true;
-    }
-
-    public boolean authenticateUser(String pin) {
-        if (currentCard == null) {
-            System.out.println("[ATM SCREEN] ERROR: No card inserted.\n");
-            return false;
-        }
-
-        if (!currentCard.validatePIN(pin)) {
-            System.out.println("[ATM SCREEN] ERROR: Invalid PIN.\n");
-            ejectCard();
-            return false;
-        }
-
-        this.currentUser = users.get(currentCard.getCardNumber());
-        System.out.println("[ATM SCREEN] Authentication successful!\n");
-        return true;
-    }
-
-    public void showMenu() {
-        System.out.println("[ATM SCREEN] Select Transaction:");
-        System.out.println("1. Withdraw Cash");
-        System.out.println("2. Deposit Cash");
-        System.out.println("3. Check Balance");
-        System.out.println("4. Exit\n");
-    }
-
-    public void processWithdrawal(double amount) {
-        if (currentUser == null) {
-            System.out.println("[ATM SCREEN] ERROR: Not authenticated.\n");
-            return;
-        }
-
-        Transaction transaction = new WithdrawalTransaction(currentUser.getAccount(), amount, cashInventory);
-        transaction.execute();
-        System.out.println();
-    }
-
-    public void processDeposit(double amount) {
-        if (currentUser == null) {
-            System.out.println("[ATM SCREEN] ERROR: Not authenticated.\n");
-            return;
-        }
-
-        Transaction transaction = new DepositTransaction(currentUser.getAccount(), amount);
-        transaction.execute();
-        System.out.println();
-    }
-
-    public void checkBalance() {
-        if (currentUser == null) {
-            System.out.println("[ATM SCREEN] ERROR: Not authenticated.\n");
-            return;
-        }
-
-        Transaction transaction = new BalanceInquiryTransaction(currentUser.getAccount());
-        transaction.execute();
-        System.out.println();
-    }
-
-    public void ejectCard() {
-        if (currentCard != null) {
-            System.out.println("[ATM SCREEN] Please take your card.");
-            currentCard = null;
-            currentUser = null;
-            System.out.println("[ATM SCREEN] Card ejected.\n");
-        }
+        System.out.println("[ATM SCREEN] Welcome! Please insert your card.\n");
     }
 
     public void displayATMStatus() {
         System.out.println("\n=== ATM Status ===");
         cashInventory.displayInventory();
         System.out.println("Total cash in ATM: $" + cashInventory.getTotalCash() + "\n");
+    }
+
+    // ============== User actions (delegated to current state) ==============
+
+    public void insertCard(Card card) {
+        currentState.insertCard(card);
+    }
+
+    public void enterPin(String pin) {
+        currentState.enterPin(pin);
+    }
+
+    public void withdraw(double amount) {
+        currentState.withdraw(amount);
+    }
+
+    public void deposit(double amount) {
+        currentState.deposit(amount);
+    }
+
+    public void checkBalance() {
+        currentState.checkBalance();
+    }
+
+    public void ejectCard() {
+        currentState.ejectCard();
+    }
+
+    // ============== Hooks used by the states (package-private) ==============
+
+    void setState(ATMState state) {
+        this.currentState = state;
+    }
+
+    ATMState getIdleState() {
+        return idleState;
+    }
+
+    ATMState getHasCardState() {
+        return hasCardState;
+    }
+
+    ATMState getAuthenticatedState() {
+        return authenticatedState;
+    }
+
+    User findUser(String cardNumber) {
+        return users.get(cardNumber);
+    }
+
+    CashInventory getCashInventory() {
+        return cashInventory;
+    }
+
+    Card getCurrentCard() {
+        return currentCard;
+    }
+
+    void setCurrentCard(Card card) {
+        this.currentCard = card;
+    }
+
+    User getCurrentUser() {
+        return currentUser;
+    }
+
+    void setCurrentUser(User user) {
+        this.currentUser = user;
+    }
+
+    int getPinAttempts() {
+        return pinAttempts;
+    }
+
+    void incrementPinAttempts() {
+        this.pinAttempts++;
+    }
+
+    void resetPinAttempts() {
+        this.pinAttempts = 0;
+    }
+
+    /** End the session: clear card/user and go back to idle. */
+    void reset() {
+        this.currentCard = null;
+        this.currentUser = null;
+        this.pinAttempts = 0;
+        this.currentState = idleState;
     }
 }
