@@ -94,7 +94,8 @@ public class VendingMachine {
             return;
         }
         state = VendingState.REFUNDING;
-        displayMessage("Transaction cancelled. Refunding: $" + transaction.getInsertedAmount());
+        displayMessage("Transaction cancelled. Refunding: $" + paymentStrategy.getInsertedAmount());
+        paymentStrategy.refund();
         endTransaction();
     }
 

@@ -46,16 +46,10 @@ public class StockLevel {
         return lastUpdated;
     }
 
-    /**
-     * Optimized: Uses volatile variable comparison instead of subtraction
-     */
     public boolean isLowStock() {
         return quantity < minimumThreshold;
     }
 
-    /**
-     * Optimized: Direct calculation without intermediate objects
-     */
     public int getStockAboveMinimum() {
         int diff = quantity - minimumThreshold;
         return diff > 0 ? diff : 0;

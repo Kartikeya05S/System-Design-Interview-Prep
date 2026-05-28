@@ -19,16 +19,19 @@ public class TokenBucketRateLimiter extends RateLimitingStrategy {
         long lastRefill = userLastRefillMap.getOrDefault(userId, currentTime);
         long elapsedMs = currentTime - lastRefill;
         int tokensToAdd = (int) (elapsedMs * refillRatePerMs);
-        
+
         if (tokensToAdd > 0) {
             AtomicInteger tokenCount = userTokenMap.get(userId);
-            int newCount = Math.min(tokenCount.addAndGet(tokensToAdd), bucketCapacity);
+            // Cap at bucket capacity — tokens never accumulate beyond the bucket size.
+            tokenCount.set(Math.min(tokenCount.get() + tokensToAdd, bucketCapacity));
             userLastRefillMap.put(userId, currentTime);
         }
     }
 
+    // synchronized so refill + check + consume happen as one atomic step
+    // (otherwise two threads could both see the last token and both consume it).
     @Override
-    public RateLimitResponse allowRequest(String userId) {
+    public synchronized RateLimitResponse allowRequest(String userId) {
         long currentTime = System.currentTimeMillis();
         
         userTokenMap.putIfAbsent(userId, new AtomicInteger(bucketCapacity));
@@ -54,9 +57,9 @@ public class TokenBucketRateLimiter extends RateLimitingStrategy {
     }
 
     @Override
-    public RateLimitResponse getStatus(String userId) {
+    public synchronized RateLimitResponse getStatus(String userId) {
         long currentTime = System.currentTimeMillis();
-        
+
         if (!userTokenMap.containsKey(userId)) {
             return new RateLimitResponse(userId, RateLimitStatus.ALLOWED, 0, requestLimit,
                                         currentTime - windowDurationMs, currentTime + windowDurationMs);

@@ -1,60 +1,67 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Sliding window log: keep the timestamps of recent requests per user and
+ * count how many fall inside the trailing window. More accurate than a fixed
+ * window (no burst at the window boundary), at the cost of storing timestamps.
+ */
 public class SlidingWindowRateLimiter extends RateLimitingStrategy {
-    private final ConcurrentHashMap<String, CopyOnWriteArrayList<Long>> userRequestTimestamps;
+    private final Map<String, Deque<Long>> userRequestTimestamps;
 
     public SlidingWindowRateLimiter(int requestLimit, long windowDurationMs) {
         super("SlidingWindow", requestLimit, windowDurationMs);
         this.userRequestTimestamps = new ConcurrentHashMap<>();
     }
 
+    // synchronized so prune + count + add happen atomically — otherwise two
+    // threads could both pass the limit check and both record a request.
     @Override
-    public RateLimitResponse allowRequest(String userId) {
-        long currentTime = System.currentTimeMillis();
-        long windowStart = currentTime - windowDurationMs;
+    public synchronized RateLimitResponse allowRequest(String userId) {
+        long now = System.currentTimeMillis();
+        long windowStart = now - windowDurationMs;
 
-        CopyOnWriteArrayList<Long> timestamps = userRequestTimestamps.computeIfAbsent(
-            userId, k -> new CopyOnWriteArrayList<>());
-
-        timestamps.removeIf(timestamp -> timestamp <= windowStart);
-
-        int requestsInWindow = timestamps.size();
+        Deque<Long> timestamps = userRequestTimestamps.computeIfAbsent(userId, k -> new ArrayDeque<>());
+        // Drop timestamps that have aged out of the window (oldest are at the head).
+        while (!timestamps.isEmpty() && timestamps.peekFirst() <= windowStart) {
+            timestamps.pollFirst();
+        }
 
         RateLimitStatus status;
-        if (requestsInWindow < requestLimit) {
-            timestamps.add(currentTime);
+        if (timestamps.size() < requestLimit) {
+            timestamps.addLast(now);
             status = RateLimitStatus.ALLOWED;
-            requestsInWindow++;
         } else {
             status = RateLimitStatus.REJECTED;
         }
 
-        return new RateLimitResponse(userId, status, requestsInWindow, requestLimit,
-                                    windowStart, currentTime + windowDurationMs);
+        return new RateLimitResponse(userId, status, timestamps.size(), requestLimit,
+                windowStart, now + windowDurationMs);
     }
 
     @Override
-    public RateLimitResponse getStatus(String userId) {
-        long currentTime = System.currentTimeMillis();
-        long windowStart = currentTime - windowDurationMs;
+    public synchronized RateLimitResponse getStatus(String userId) {
+        long now = System.currentTimeMillis();
+        long windowStart = now - windowDurationMs;
 
-        if (!userRequestTimestamps.containsKey(userId)) {
-            return new RateLimitResponse(userId, RateLimitStatus.ALLOWED, 0, requestLimit,
-                                        windowStart, currentTime + windowDurationMs);
+        Deque<Long> timestamps = userRequestTimestamps.get(userId);
+        int count = 0;
+        if (timestamps != null) {
+            for (long ts : timestamps) {
+                if (ts > windowStart) {
+                    count++;
+                }
+            }
         }
 
-        CopyOnWriteArrayList<Long> timestamps = userRequestTimestamps.get(userId);
-        int requestsInWindow = (int) timestamps.stream().filter(timestamp -> timestamp > windowStart).count();
-
-        RateLimitStatus status = requestsInWindow < requestLimit ? RateLimitStatus.ALLOWED : RateLimitStatus.REJECTED;
-
-        return new RateLimitResponse(userId, status, requestsInWindow, requestLimit,
-                                    windowStart, currentTime + windowDurationMs);
+        RateLimitStatus status = count < requestLimit ? RateLimitStatus.ALLOWED : RateLimitStatus.REJECTED;
+        return new RateLimitResponse(userId, status, count, requestLimit, windowStart, now + windowDurationMs);
     }
 
     @Override
-    public void reset(String userId) {
+    public synchronized void reset(String userId) {
         userRequestTimestamps.remove(userId);
     }
 

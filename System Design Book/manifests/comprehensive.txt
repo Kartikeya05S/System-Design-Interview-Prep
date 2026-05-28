@@ -1,0 +1,50 @@
+# Comprehensive Edition — all 23 designs with LLD chapters
+# each followed by a "scale it up to production" addendum.
+00_frontmatter.md
+01_lld_framework.md
+02_hld_framework.md
+03_patterns_toolkit.md
+04_distributed_toolkit.md
+
+# Part I — LLD + scale-up addendum per chapter
+p1_01_snake_ladder.md
+p1c_01_snake_ladder_scale.md
+p1_02_parking_lot.md
+p1c_02_parking_scale.md
+p1_03_vending.md
+p1c_03_vending_scale.md
+p1_04_atm.md
+p1c_04_atm_scale.md
+p1_05_lru.md
+p1c_05_lru_scale.md
+p1_06_filesystem.md
+p1c_06_filesystem_scale.md
+p1_07_logging.md
+p1c_07_logging_scale.md
+p1_08_splitwise.md
+p1c_08_splitwise_scale.md
+p1_09_car_rental.md
+p1c_09_car_rental_scale.md
+p1_10_task_management.md
+p1c_10_task_mgmt_scale.md
+p1_11_chess.md
+p1c_11_chess_scale.md
+p1_12_elevator.md
+p1c_12_elevator_scale.md
+p1_13_thread_pool.md
+p1c_13_thread_pool_scale.md
+
+# Part II — HLD chapters (unchanged from Tiered)
+p2_14_rate_limiter.md
+p2_15_url_shortener.md
+p2_16_notification.md
+p2_17_autocomplete.md
+p2_18_pubsub.md
+p2_19_search_engine.md
+p2_20_qa_platform.md
+p2_21_inventory.md
+p2_22_ride_sharing.md
+p2_23_booking.md
+
+# Part III — Revision & Reference
+p3_revision.md

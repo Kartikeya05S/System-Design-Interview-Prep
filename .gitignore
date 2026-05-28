@@ -1,0 +1,20 @@
+# Java build artifacts
+*.class
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Book build artifacts — PDFs are regeneratable via build.py.
+# (The shipped PDFs live at the project root, not in output/.)
+System Design Book/output/
+
+# Editor temp / swap
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

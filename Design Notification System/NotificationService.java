@@ -75,6 +75,8 @@ public class NotificationService {
         while (notification.canRetry()) {
             try {
                 sender.send(notification);
+                notification.setStatus(NotificationStatus.SENT);
+                notification.setSentAt(System.currentTimeMillis());
                 System.out.println("✓ [" + notification.getChannel().getDisplayName() + "] " +
                         "Notification " + notification.getNotificationId() + " delivered successfully");
                 return;  // Success

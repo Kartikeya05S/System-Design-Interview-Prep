@@ -5,14 +5,14 @@ class MkdirCommand implements Command {
         if (args.length == 0) return "mkdir: missing operand";
         StringBuilder errors = new StringBuilder();
         for (String path : args) {
-            Object[] result = fs.resolveParent(path);
+            ParentRef result = fs.resolveParent(path);
             if (result == null) {
                 errors.append("mkdir: cannot create directory '").append(path)
                       .append("': No such file or directory\n");
                 continue;
             }
-            Directory parent = (Directory) result[0];
-            String name = (String) result[1];
+            Directory parent = result.directory;
+            String name = result.name;
             if (parent.contains(name)) {
                 errors.append("mkdir: cannot create directory '").append(path)
                       .append("': File exists\n");
