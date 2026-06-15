@@ -1,0 +1,5 @@
+# Per-design book: Search Autocomplete (Typeahead) — LLD + HLD
+per-design/autocomplete/01_front_problem.md
+per-design/autocomplete/02_lld.md
+per-design/autocomplete/03_hld.md
+per-design/autocomplete/04_ops_revision.md

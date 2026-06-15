@@ -1,0 +1,5 @@
+# Per-design book: Q&A Platform (Stack Overflow / Quora) — LLD + HLD
+per-design/qa-platform/01_front_problem.md
+per-design/qa-platform/02_lld.md
+per-design/qa-platform/03_hld.md
+per-design/qa-platform/04_ops_revision.md

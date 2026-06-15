@@ -1,0 +1,2 @@
+# Per-design book: Snake & Ladder — LLD + Scale-up
+per-design/snake-ladder/01_problem_lld.md

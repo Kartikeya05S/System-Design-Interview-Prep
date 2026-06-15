@@ -1,0 +1,2 @@
+# Per-design book: Deck of Cards & BlackJack — LLD + Scale-up
+per-design/deck-cards/01_problem_lld.md

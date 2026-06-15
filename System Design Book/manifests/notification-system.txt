@@ -1,0 +1,5 @@
+# Per-design book: Notification System (LLD + HLD, Alex Xu pattern)
+per-design/notification-system/01_front_problem.md
+per-design/notification-system/02_lld.md
+per-design/notification-system/03_hld.md
+per-design/notification-system/04_ops_revision.md

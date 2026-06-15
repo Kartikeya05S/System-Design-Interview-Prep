@@ -1,0 +1,5 @@
+# Per-design book: Pub/Sub Messaging (Kafka-style) — LLD + HLD
+per-design/pubsub-messaging/01_front_problem.md
+per-design/pubsub-messaging/02_lld.md
+per-design/pubsub-messaging/03_hld.md
+per-design/pubsub-messaging/04_ops_revision.md

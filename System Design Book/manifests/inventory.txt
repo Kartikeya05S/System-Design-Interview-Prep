@@ -1,0 +1,5 @@
+# Per-design book: Inventory Management at Scale — LLD + HLD
+per-design/inventory/01_front_problem.md
+per-design/inventory/02_lld.md
+per-design/inventory/03_hld.md
+per-design/inventory/04_ops_revision.md

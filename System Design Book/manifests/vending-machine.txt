@@ -1,0 +1,2 @@
+# Per-design book: Vending Machine — LLD + Scale-up
+per-design/vending-machine/01_problem_lld.md

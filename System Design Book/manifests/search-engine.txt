@@ -1,0 +1,5 @@
+# Per-design book: Search Engine — LLD + HLD
+per-design/search-engine/01_front_problem.md
+per-design/search-engine/02_lld.md
+per-design/search-engine/03_hld.md
+per-design/search-engine/04_ops_revision.md
